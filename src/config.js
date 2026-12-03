@@ -24,7 +24,9 @@ export const config = {
   },
   sync: {
     incrementalCron: process.env.SYNC_INCREMENTAL_CRON || '*/10 * * * *',
-    fullCron: process.env.SYNC_FULL_CRON || '30 3 * * *',
+    // полная — раз в час: инкрементальная не видит смену пользовательских полей (коины и т.п.),
+    // HolliHop при этом не меняет Updated ученика. Минута 5 — чтобы не совпадать с */10.
+    fullCron: process.env.SYNC_FULL_CRON || '5 * * * *',
     timezone: process.env.TZ_NAME || 'Asia/Almaty',
   },
   broadcast: {

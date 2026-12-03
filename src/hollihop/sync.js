@@ -203,8 +203,17 @@ export async function syncStudents({ full = false } = {}) {
   return total;
 }
 
+let pendingFull = false;
+
 export async function runSync({ full = false } = {}) {
-  if (busy) return { skipped: true };
+  if (busy) {
+    // полную не теряем: запустим сразу после текущей
+    if (full && !pendingFull) {
+      pendingFull = true;
+      logger.info('Полная синхронизация отложена: идёт другая, запущу сразу после неё');
+    }
+    return { skipped: true };
+  }
   busy = true;
   const t0 = Date.now();
   try {
@@ -215,5 +224,9 @@ export async function runSync({ full = false } = {}) {
     return result;
   } finally {
     busy = false;
+    if (pendingFull) {
+      pendingFull = false;
+      setImmediate(() => runSync({ full: true }).catch((err) => logger.error({ err }, 'Отложенная полная синхронизация не удалась')));
+    }
   }
 }
